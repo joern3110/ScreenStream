@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ScreenStream.App/ScreenStream.App.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/ScreenStream.Common/ScreenStream.Common.csproj" />
+    <Project Path="src/ScreenStream.Core/ScreenStream.Core.csproj" />
+    <Project Path="src/ScreenStream.Windows/ScreenStream.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ScreenStream.Tests/ScreenStream.Tests.csproj" />
+  </Folder>
+</Solution>

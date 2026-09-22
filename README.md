@@ -1,121 +1,50 @@
 # ScreenStream
 
-High-performance, low-latency screen sharing application for Windows. Stream your screen over local network with exceptional quality and minimal latency.
+ScreenStream is a Windows-focused screen sharing MVP for low-latency LAN streaming. The repository now includes a modular .NET 8 solution with sender/receiver workflows, settings persistence, TCP control + UDP video transport, live stats, and a WPF desktop shell.
 
-## Features
+## Solution Layout
 
-### MVP (Phase 1)
-- ✅ Windows 10/11 screen capture (multi-monitor support)
-- ✅ H.264/H.265 hardware encoding (NVIDIA NVENC, Intel QSV, AMD VCE fallback to software)
-- ✅ UDP-based streaming with FEC (Forward Error Correction)
-- ✅ Hardware-accelerated decoding
-- ✅ Real-time display with Direct3D 11
-- ✅ Performance monitoring (FPS, Bitrate, Latency, Packet Loss)
-- ✅ Automatic network quality adaptation
-- ✅ Automatic reconnection on network failure
-- ✅ Fullscreen support (with ESC to exit)
-- ✅ Multi-monitor selection
-
-### Target Performance
-- 1920×1080 @ 60 FPS (target: 25-35 Mbps)
-- 2560×1440 @ 60 FPS (target: 45-60 Mbps)
-- 3840×2160 @ 60 FPS (target: 80-100 Mbps)
-- **Latency: < 100ms** (typical 20-40ms)
-
-## Architecture
-
-```
-ScreenStream/
-├── ScreenStream.Common/          # Shared models & utilities
-├── ScreenStream.Core/            # Core logic (C++/CLI native)
-│   ├── ScreenCapture/            # DXGI/DirectX screen capture
-│   ├── VideoEncoder/             # MediaFoundation encoding
-│   ├── VideoDecoder/             # MediaFoundation decoding
-│   └── NetworkTransport/         # UDP/TCP networking
-├── ScreenStream.UI/              # WPF user interface
-├── ScreenStream.Tests/           # Unit tests
-└── build/                        # Build output
-```
-
-## Quick Start
-
-### Sender
-```
-1. Run ScreenStream.exe
-2. Click "SEND"
-3. Select monitor
-4. Click "Start Streaming"
-```
-
-### Receiver
-```
-1. Run ScreenStream.exe
-2. Click "RECEIVE"
-3. Enter Sender IP: 192.168.x.x
-4. Click "Connect"
-5. Screen appears in fullscreen
-```
-
-## System Requirements
-
-- **OS**: Windows 10 21H2 or Windows 11
-- **Architecture**: x64 only
-- **GPU**: NVIDIA (NVENC recommended), Intel, or AMD
-- **Network**: 1 Gbps Ethernet (or good WiFi)
-- **RAM**: 4GB minimum
-
-## Building
-
-```bash
-cd build
+```text
+ScreenStream.slnx
+src/
+  ScreenStream.Common/    Shared contracts, models, settings, packet constants
+  ScreenStream.Core/      Transport, control channel, reconnect logic, stats, sessions
+  ScreenStream.Windows/   Windows capture, software frame encoder, network/system helpers
+  ScreenStream.App/       WPF desktop shell for SEND / RECEIVE flows
+tests/
+  ScreenStream.Tests/     Targeted unit tests for transport and settings
+docs/
+  UserGuide.md
 build.bat
 ```
 
-Output: `bin/Release/ScreenStream.exe`
+## Current MVP Coverage
 
-## Technology Stack
+- Start screen with **SEND** / **RECEIVE** flows
+- Sender panel with monitor selection, resolution, FPS, bitrate, codec, start/stop controls, and live stats
+- Receiver panel with sender IP/port, connect/disconnect, connection status, and dedicated fullscreen viewer window
+- TCP control channel on configurable port (`5000` by default)
+- UDP video channel on `port + 1` with frame fragmentation/reassembly and timestamps for latency calculation
+- Auto-reconnect backoff sequence: `1s`, `2s`, `5s`, `10s`
+- Persistent JSON settings at `%APPDATA%/ScreenStream/settings.json`
+- Basic file-based solution structure ready for future native capture/codec upgrades
 
-- **Language**: C# (.NET 8) + C++/CLI
-- **UI Framework**: WPF
-- **Graphics**: Direct3D 11, DXGI
-- **Video Encoding**: MediaFoundation (H.264/H.265)
-- **Networking**: UDP with FEC, TCP for control
-- **Screen Capture**: Windows.Graphics.Capture + DXGI
+## Build
 
-## Known Limitations (MVP)
+```bat
+build.bat
+```
 
-- Video only (audio planned for Phase 2)
-- Single sender to single receiver
-- Tested on local networks (LAN optimized)
-- No remote input control yet
+The script publishes a self-contained Windows x64 build into `bin\Release` as `ScreenStream.exe`.
 
-## Performance Tips
+## Test
 
-1. Use Ethernet for best results
-2. Enable hardware encoding in settings
-3. Adjust resolution/FPS based on network
-4. Close unnecessary background applications
+```bash
+dotnet test /home/runner/work/ScreenStream/ScreenStream/tests/ScreenStream.Tests/ScreenStream.Tests.csproj
+```
 
-## Future Features (Phase 2+)
+## Notes
 
-- [ ] Audio streaming (system audio + mic)
-- [ ] Multiple receivers support
-- [ ] Device discovery (mDNS)
-- [ ] Remote input (mouse/keyboard)
-- [ ] Stream recording
-- [ ] Window-specific capture
-- [ ] QR code quick connect
-- [ ] Encrypted connections
-- [ ] NDI compatibility mode
-
-## License
-
-MIT License - See LICENSE file
-
-## Support
-
-For issues and feature requests, please use GitHub Issues.
-
----
-
-**Status**: Development in Progress (MVP Phase)
+- This repository is intended for Windows 10/11 x64.
+- The transport, settings, and reconnection logic are unit-tested from the shared/core projects.
+- The Windows-specific capture/desktop shell projects are designed to build on Windows with the .NET 8 desktop runtime.

@@ -1,0 +1,96 @@
+<Window x:Class="ScreenStream.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ScreenStream" Height="820" Width="1280" MinWidth="1024" MinHeight="720" Background="#10131A" Foreground="White">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="ScreenStream" FontSize="30" FontWeight="Bold" />
+            <TextBlock Text="Low-latency Windows screen sharing" Margin="0,6,0,0" Foreground="#A5B4FC" />
+        </StackPanel>
+
+        <UniformGrid Grid.Row="1" Columns="2" Margin="0,24,0,24">
+            <Button x:Name="SendModeButton" Margin="0,0,12,0" Padding="28" FontSize="24" Click="OnShowSender">SEND</Button>
+            <Button x:Name="ReceiveModeButton" Margin="12,0,0,0" Padding="28" FontSize="24" Click="OnShowReceiver">RECEIVE</Button>
+        </UniformGrid>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="380" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="#171B26" CornerRadius="12" Padding="20">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Sender" FontSize="24" FontWeight="SemiBold" />
+                        <TextBlock Text="Local IP" Margin="0,16,0,4" />
+                        <TextBlock x:Name="LocalIpText" FontSize="18" FontWeight="Bold" />
+                        <TextBlock Text="Control Port" Margin="0,16,0,4" />
+                        <TextBox x:Name="PortTextBox" Text="5000" />
+                        <CheckBox x:Name="CaptureAllDisplaysCheckBox" Margin="0,16,0,0" Content="Capture all displays" />
+                        <TextBlock Text="Monitor" Margin="0,16,0,4" />
+                        <ComboBox x:Name="MonitorComboBox" DisplayMemberPath="Name" />
+                        <TextBlock Text="Resolution" Margin="0,16,0,4" />
+                        <ComboBox x:Name="ResolutionComboBox" />
+                        <TextBlock Text="FPS" Margin="0,16,0,4" />
+                        <ComboBox x:Name="FpsComboBox" />
+                        <TextBlock Text="Bitrate (Mbps)" Margin="0,16,0,4" />
+                        <Slider x:Name="BitrateSlider" Minimum="10" Maximum="200" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="OnBitrateChanged" />
+                        <TextBlock x:Name="BitrateValueText" />
+                        <TextBlock Text="Codec" Margin="0,16,0,4" />
+                        <ComboBox x:Name="CodecComboBox" />
+                        <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                            <Button x:Name="StartStreamingButton" Width="160" Margin="0,0,12,0" Click="OnStartStreaming">Start Streaming</Button>
+                            <Button x:Name="StopStreamingButton" Width="160" Click="OnStopStreaming" IsEnabled="False">Stop</Button>
+                        </StackPanel>
+                        <TextBlock Text="Sender Stats" Margin="0,24,0,8" FontWeight="SemiBold" />
+                        <TextBlock x:Name="SenderStatsText" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <Border Grid.Column="2" Background="#171B26" CornerRadius="12" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Receiver" FontSize="24" FontWeight="SemiBold" />
+                        <TextBlock Text="Sender IP Address" Margin="0,16,0,4" />
+                        <TextBox x:Name="SenderIpTextBox" />
+                        <TextBlock Text="Status" Margin="0,16,0,4" />
+                        <TextBlock x:Name="ReceiverStatusText" FontWeight="Bold" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,20,0,0">
+                        <Button x:Name="ConnectButton" Width="160" Margin="0,0,12,0" Click="OnConnect">Connect</Button>
+                        <Button x:Name="DisconnectButton" Width="160" Click="OnDisconnect" IsEnabled="False">Disconnect</Button>
+                        <CheckBox x:Name="ShowOverlayCheckBox" Margin="24,5,0,0" Content="Show stats overlay" IsChecked="True" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="2" Text="Receiver Stats" Margin="0,24,0,8" FontWeight="SemiBold" />
+                    <Grid Grid.Row="3">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="ReceiverStatsText" TextWrapping="Wrap" />
+                        <Border Grid.Row="1" Margin="0,16,0,0" CornerRadius="12" Background="#0B0E14" BorderBrush="#374151" BorderThickness="1">
+                            <Grid>
+                                <TextBlock x:Name="PreviewPlaceholderText" Text="Live video opens in a dedicated viewer window after connection." HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#9CA3AF" TextWrapping="Wrap" Width="320" TextAlignment="Center" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

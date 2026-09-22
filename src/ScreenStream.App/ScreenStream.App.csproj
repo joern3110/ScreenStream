@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>ScreenStream</AssemblyName>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Platforms>x64</Platforms>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ScreenStream.Common\ScreenStream.Common.csproj" />
+    <ProjectReference Include="..\ScreenStream.Core\ScreenStream.Core.csproj" />
+    <ProjectReference Include="..\ScreenStream.Windows\ScreenStream.Windows.csproj" />
+  </ItemGroup>
+</Project>

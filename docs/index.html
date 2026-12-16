@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>To-Dos</title>
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="To-Dos">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root {
+      --bg: #f2f2f7; --card: #ffffff; --text: #000; --muted: #8e8e93;
+      --sep: rgba(60,60,67,.18); --accent: #007aff; --danger: #ff3b30;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #000; --card: #1c1c1e; --text: #fff; --muted: #8e8e93;
+              --sep: rgba(84,84,88,.6); --accent: #0a84ff; --danger: #ff453a; }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; background: var(--bg); color: var(--text);
+      font: 17px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+    body { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+      min-height: 100vh; }
+    header { padding: 20px 20px 8px; display: flex; align-items: baseline; justify-content: space-between; }
+    h1 { font-size: 34px; font-weight: 700; margin: 0; letter-spacing: .3px; }
+    #count { color: var(--muted); font-size: 15px; }
+    main { padding: 0 16px calc(110px + env(safe-area-inset-bottom)); }
+    ul { list-style: none; margin: 12px 0 0; padding: 0; background: var(--card);
+      border-radius: 12px; overflow: hidden; }
+    ul:empty { display: none; }
+    li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 48px;
+      position: relative; }
+    li + li::before { content: ""; position: absolute; top: 0; left: 50px; right: 0;
+      border-top: .5px solid var(--sep); }
+    .check { flex: none; width: 24px; height: 24px; border-radius: 50%;
+      border: 2px solid var(--muted); background: none; padding: 0; display: grid; place-items: center;
+      cursor: pointer; }
+    .done .check { background: var(--accent); border-color: var(--accent); }
+    .done .check::after { content: ""; width: 6px; height: 11px; border: solid #fff;
+      border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+    .text { flex: 1; min-width: 0; word-wrap: break-word; outline: none; }
+    .done .text { color: var(--muted); text-decoration: line-through; }
+    .del { flex: none; border: 0; background: none; color: var(--muted); font-size: 22px;
+      width: 32px; height: 32px; cursor: pointer; line-height: 1; }
+    .section { color: var(--muted); font-size: 13px; text-transform: uppercase;
+      margin: 24px 4px 0; display: flex; justify-content: space-between; }
+    .section button { border: 0; background: none; color: var(--accent); font-size: 13px; padding: 0; cursor: pointer; }
+    .empty { text-align: center; color: var(--muted); margin-top: 80px; }
+    form { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 10px;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: .5px solid var(--sep); }
+    #new { flex: 1; font: inherit; font-size: 17px; color: var(--text); background: var(--card);
+      border: 0; border-radius: 10px; padding: 11px 14px; outline: none; }
+    #add { border: 0; background: var(--accent); color: #fff; font-size: 26px; width: 44px; height: 44px;
+      border-radius: 50%; cursor: pointer; line-height: 1; }
+    #add:disabled { opacity: .4; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>To-Dos</h1>
+    <span id="count"></span>
+  </header>
+  <main>
+    <ul id="open"></ul>
+    <p class="empty" id="empty" hidden>Nix zu tun 🎉</p>
+    <div class="section" id="doneHead" hidden>
+      <span>Erledigt</span><button id="clear" type="button">Löschen</button>
+    </div>
+    <ul id="done"></ul>
+  </main>
+  <form id="form" autocomplete="off">
+    <input id="new" placeholder="Neues To-Do" enterkeyhint="done" aria-label="Neues To-Do">
+    <button id="add" type="submit" aria-label="Hinzufügen" disabled>+</button>
+  </form>
+
+  <script>
+    const KEY = 'todos.v1';
+    let todos = JSON.parse(localStorage.getItem(KEY) || '[]');
+    const $ = id => document.getElementById(id);
+    const save = () => localStorage.setItem(KEY, JSON.stringify(todos));
+
+    function item(t) {
+      const li = document.createElement('li');
+      if (t.done) li.className = 'done';
+      const check = document.createElement('button');
+      check.className = 'check';
+      check.setAttribute('aria-label', t.done ? 'Als offen markieren' : 'Erledigt');
+      check.onclick = () => { t.done = !t.done; save(); render(); };
+      const text = document.createElement('span');
+      text.className = 'text';
+      text.textContent = t.text;
+      text.contentEditable = 'plaintext-only';
+      text.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); text.blur(); } };
+      text.onblur = () => {
+        const v = text.textContent.trim();
+        if (!v) todos = todos.filter(x => x !== t); else t.text = v;
+        save(); render();
+      };
+      const del = document.createElement('button');
+      del.className = 'del';
+      del.textContent = '×';
+      del.setAttribute('aria-label', 'Löschen');
+      del.onclick = () => { todos = todos.filter(x => x !== t); save(); render(); };
+      li.append(check, text, del);
+      return li;
+    }
+
+    function render() {
+      const open = todos.filter(t => !t.done), done = todos.filter(t => t.done);
+      $('open').replaceChildren(...open.map(item));
+      $('done').replaceChildren(...done.map(item));
+      $('doneHead').hidden = !done.length;
+      $('empty').hidden = todos.length > 0;
+      $('count').textContent = open.length ? `${open.length} offen` : '';
+    }
+
+    $('new').oninput = () => { $('add').disabled = !$('new').value.trim(); };
+    $('form').onsubmit = e => {
+      e.preventDefault();
+      const v = $('new').value.trim();
+      if (!v) return;
+      todos.unshift({ id: Date.now(), text: v, done: false });
+      $('new').value = ''; $('add').disabled = true;
+      save(); render();
+    };
+    $('clear').onclick = () => { todos = todos.filter(t => !t.done); save(); render(); };
+
+    render();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>

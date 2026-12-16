@@ -1,4 +1,4 @@
-app = "todos-app"
+app = "todos-b5fd15fe"
 primary_region = "fra"
 
 [http_service]

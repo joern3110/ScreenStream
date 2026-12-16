@@ -1,8 +1,0 @@
-:8080 {
-	root * /srv
-	# Passwortschutz: AUTH_USER und AUTH_HASH (bcrypt) kommen als Fly-Secrets
-	basic_auth {
-		{$AUTH_USER} {$AUTH_HASH}
-	}
-	file_server
-}
